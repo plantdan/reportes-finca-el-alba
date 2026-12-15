@@ -700,8 +700,8 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
 
 
   var FRONTS=[
-    {k:'poda',farm:true,n:'Poda',t:function(d,c){return /poda/.test(d)&&!/repica|reica|deshija/.test(d)&&c==='poda'}},
-    {k:'repica',farm:true,n:'Repica de material podado',t:function(d){return /repica|reica|re.ica de material/.test(d)}},
+    {k:'poda',farm:true,n:'Poda',t:function(d,c){return /poda/.test(d)&&!/repica|reica|deshija|vainilla/.test(d)&&c==='poda'}},
+    {k:'repica',farm:true,n:'Repica de material podado',t:function(d,c){return /repica|reica|re.ica de material/.test(d)&&!/vainilla/.test(d)&&c!=='vainilla'}},
     {k:'deshija',farm:true,n:'Deshija de brotes',t:function(d){return /deshija/.test(d)}},
     {k:'mang',farm:true,n:'Recoger mangueras de riego',t:function(d){return /manguera/.test(d)&&!/proteger/.test(d)}},
     {k:'chapia',farm:true,n:'Chapia',t:function(d,c){return /chapi|chapea/.test(d)&&c!=='siembra'}},
@@ -978,8 +978,8 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
   // a job can have parts that must all be finished for a lot to count as done (poda = corte + repica)
   var JOBS=[
     {k:'poda',n:'Poda',gap:35,skip:['Lote 11','Lote 12'],skipNote:'Lotes 11 y 12 no entran: son siembra nueva y no se podan todavía.',
-      parts:[{k:'corte',n:'Corte',art:'el',t:function(d,c){return c==='poda'&&/pod/.test(d)&&!/repica|reica|deshija/.test(d)}},
-             {k:'repica',n:'Repica',t:function(d){return /repica|reica/.test(d)}}]},
+      parts:[{k:'corte',n:'Corte',art:'el',t:function(d,c){return c==='poda'&&/pod/.test(d)&&!/repica|reica|deshija|vainilla/.test(d)}},
+             {k:'repica',n:'Repica',t:function(d,c){return /repica|reica/.test(d)&&!/vainilla/.test(d)&&c!=='vainilla'}}]},
     {k:'deshija',n:'Deshija de brotes',t:function(d){return /deshija/.test(d)}},
     {k:'mang',n:'Recoger mangueras antes de chapia',s:'Mangueras',t:function(d){return /manguera/.test(d)&&/chapia|recog|levant|apart/.test(d)}},
     {k:'chapia',n:'Chapia',t:function(d,c){return /chapi|chapea/.test(d)&&c!=='siembra'}},
@@ -1252,7 +1252,7 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
   var JH=null, JHSEL='poda', JHPER=6, JHMODE='ha', JHCOST=null;
   try{var _c=+localStorage.getItem('jhCost');if(_c>0)JHCOST=_c}catch(e){}
   function keyOf(a){var c=norm(a.category),d=norm(a.description);
-    if(c==='vainilla'||/manguera/.test(d))return null;
+    if(c==='vainilla'||/vainilla|manguera/.test(d))return null;
     if(/deshija/.test(d))return 'deshija';
     if(c==='poda'||/\bpod|repica|reica/.test(d))return 'poda';
     if(/chapi|chapea|rodaja/.test(d)&&c!=='siembra')return 'chapia';
