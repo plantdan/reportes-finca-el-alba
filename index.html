@@ -986,7 +986,8 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
     {k:'rodaja',hide:true,n:'Rodajas',t:function(d){return /rodaja/.test(d)}},
     {k:'encal',n:'Encalado',t:function(d){return /encal|carbonato|\bcal\b/.test(d)}},
     {k:'fert',n:'Fertilización',t:function(d,c){return c==='fertilizacion'||/fertiliz|abono/.test(d)}},
-    {k:'maz',n:'Eliminación de mazorcas enfermas',s:'Mazorcas enfermas',t:function(d){return /enferm/.test(d)&&/mazorca|fruta|fruto/.test(d)}},
+    {k:'maz',n:'Control sanitario',skip:['Lote 11','Lote 12'],skipNote:'Lotes 11 y 12 no entran: el control sanitario no se hace en esos lotes.',
+      t:function(d,c){return c==='control de plagas'||(/enferm/.test(d)&&/mazorca|fruta|fruto/.test(d))||/fumig|fungicid/.test(d)}},
     {k:'dren',hide:true,n:'Drenaje',t:function(d){return /drenaje/.test(d)&&!/cabezal/.test(d)}},
     {k:'cos',n:'Cosecha',t:function(d,c){return c==='cosecha'&&!/vareta|fruta/.test(d)}}
   ];
