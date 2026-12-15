@@ -980,17 +980,19 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
     {k:'poda',n:'Poda',gap:35,skip:['Lote 11','Lote 12'],skipNote:'Lotes 11 y 12 no entran: son siembra nueva y no se podan todavía.',
       parts:[{k:'corte',n:'Corte',art:'el',t:function(d,c){return c==='poda'&&/pod/.test(d)&&!/repica|reica|deshija|vainilla/.test(d)}},
              {k:'repica',n:'Repica',t:function(d,c){return /repica|reica/.test(d)&&!/vainilla/.test(d)&&c!=='vainilla'}}]},
-    {k:'deshija',n:'Deshija de brotes',t:function(d){return /deshija/.test(d)}},
-    {k:'mang',n:'Recoger mangueras antes de chapia',s:'Mangueras',t:function(d){return /manguera/.test(d)&&/chapia|recog|levant|apart/.test(d)}},
+    {k:'deshija',n:'Deshija de brotes',skip:['Lote 11','Lote 12'],skipNote:'Lotes 11 y 12 no entran: la deshija no se hace en esos lotes.',t:function(d){return /deshija/.test(d)}},
+    {k:'mang',hide:true,n:'Recoger mangueras antes de chapia',s:'Mangueras',t:function(d){return /manguera/.test(d)&&/chapia|recog|levant|apart/.test(d)}},
     {k:'chapia',n:'Chapia',t:function(d,c){return /chapi|chapea/.test(d)&&c!=='siembra'}},
-    {k:'rodaja',n:'Rodajas',t:function(d){return /rodaja/.test(d)}},
+    {k:'rodaja',hide:true,n:'Rodajas',t:function(d){return /rodaja/.test(d)}},
     {k:'encal',n:'Encalado',t:function(d){return /encal|carbonato|\bcal\b/.test(d)}},
     {k:'fert',n:'Fertilización',t:function(d,c){return c==='fertilizacion'||/fertiliz|abono/.test(d)}},
     {k:'maz',n:'Eliminación de mazorcas enfermas',s:'Mazorcas enfermas',t:function(d){return /enferm/.test(d)&&/mazorca|fruta|fruto/.test(d)}},
-    {k:'dren',n:'Drenaje',t:function(d){return /drenaje/.test(d)&&!/cabezal/.test(d)}},
+    {k:'dren',hide:true,n:'Drenaje',t:function(d){return /drenaje/.test(d)&&!/cabezal/.test(d)}},
     {k:'cos',n:'Cosecha',t:function(d,c){return c==='cosecha'&&!/vareta|fruta/.test(d)}}
   ];
   JOBS.forEach(function(j){if(!j.parts)j.parts=[{k:'main',n:j.n,t:j.t}];j.gap=j.gap||21;j.skip=j.skip||[]});
+  // hidden jobs are still recognized (so their records don't fall into another job) but not shown on the Labores tab
+  var JSHOW=JOBS.filter(function(j){return !j.hide});
   var JREC=null, JLOTS=null, JSEL=null, JRANGE='ronda', WI={}, JCACHE={};
   function isLot(l){return /^Lote \d+$/.test(l)}
   function lotN(l){return +l.split(' ')[1]}
@@ -1071,7 +1073,7 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
   function renderBoard(){
     var T=document.getElementById('bdTable'),K=document.getElementById('bdKpis'),TD=document.getElementById('bdTodo');
     if(!T)return;T.textContent='';K.textContent='';TD.textContent='';
-    var jobs=JOBS.filter(function(j){return j.k!=='cos'});
+    var jobs=JSHOW.filter(function(j){return j.k!=='cos'});
     var lots=JLOTS.filter(function(l){return ha(l)!=null});
     var open=[],missHa=0,remJ=0,remKnown=0,nStall=0;
     var thead=el('thead'),hr=el('tr');hr.appendChild(el('th','l','Labor'));
@@ -1117,14 +1119,14 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
   }
   function renderLabores(){
     if(!H)return; if(!JREC)prepJobs();
-    if(!JSEL){var h=(location.hash||'').split('-')[1];JSEL=JOBS.some(function(j){return j.k===h})?h:'poda'}
+    if(!JSEL){var h=(location.hash||'').split('-')[1];JSEL=JSHOW.some(function(j){return j.k===h})?h:'poda'}
     renderBoard();renderJobMenu();renderJobDetail();renderJobYear();
   }
   function selectJob(k){JSEL=k;try{history.replaceState(null,'','#labores-'+k)}catch(e){}renderJobMenu();renderJobDetail();renderJobYear();
     var d=document.getElementById('jobDetail');if(d.getBoundingClientRect().top<0||d.getBoundingClientRect().top>innerHeight*0.6)d.scrollIntoView({behavior:'smooth',block:'start'})}
   function renderJobMenu(){
     var M=document.getElementById('jobMenu');M.textContent='';
-    JOBS.forEach(function(j){var R=autoRound(j);if(!R)return;var S=jobState(j,R.from);
+    JSHOW.forEach(function(j){var R=autoRound(j);if(!R)return;var S=jobState(j,R.from);
       var b=el('button','job');b.type='button';b.setAttribute('aria-pressed',j.k===JSEL?'true':'false');
       b.appendChild(el('span','jn',j.n));
       var bar=el('div','farmbar');var b1=el('div','b1');b1.style.width=pct(S.done,S.TOT)+'%';var b2=el('div','b2');b2.style.width=Math.max(0,(S.eq-S.done)/S.TOT*100)+'%';bar.appendChild(b1);bar.appendChild(b2);b.appendChild(bar);
@@ -1200,7 +1202,7 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
     weekGrid(wbox,rows,{from:R.from,unit:'h-p',aria:'Horas-persona de '+j.n+' por lote y semana'});
   }
   function renderJobYear(){
-    var rows=JOBS.map(function(j){var v=new Array(WEEKS.length).fill(0),dy=WEEKS.map(function(){return {}});
+    var rows=JSHOW.map(function(j){var v=new Array(WEEKS.length).fill(0),dy=WEEKS.map(function(){return {}});
       JREC[j.k].all.forEach(function(a){var i=WI[monday(a.date)];if(i==null)return;v[i]+=a.ph;dy[i][a.date]=1});
       return {label:(innerWidth<600&&j.s)?j.s:j.n,title:j.n,vals:v,days:dy,on:j.k===JSEL,click:function(){selectJob(j.k)}}}).filter(function(r){return r.vals.some(function(x){return x>0})});
     weekGrid(document.getElementById('jobYear'),rows,{rowScale:true,lw:innerWidth<600?140:230,unit:'h-p',aria:'Horas-persona por labor y semana a lo largo del año'});
