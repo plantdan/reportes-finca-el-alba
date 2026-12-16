@@ -1135,6 +1135,27 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
       js.style.whiteSpace='pre-line';b.appendChild(js);
       b.addEventListener('click',function(){selectJob(j.k)});M.appendChild(b)});
   }
+  // export one card as a JPG: always laid out at desktop width so the whole card fits, whatever the screen
+  function loadH2C(){return window.html2canvas?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+  function exportCard(node,name,btn){
+    var label=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';
+    var stamp=new Date(),fn=name.replace(/[^0-9A-Za-zÁÉÍÓÚÑáéíóúñ]+/g,'-')+'-'+iso(stamp)+'.jpg';
+    loadH2C().then(function(){return html2canvas(node,{scale:2,useCORS:true,backgroundColor:getComputedStyle(node).backgroundColor,windowWidth:1280,
+      onclone:function(doc,c){c.style.width='1180px';c.style.maxWidth='none';
+        Array.prototype.forEach.call(c.querySelectorAll('.scroll'),function(s){s.style.overflow='visible'});
+        var f=doc.createElement('div');f.className='muted';f.style.cssText='font-size:14px;border-top:1px solid var(--line);padding-top:10px';
+        f.textContent='Finca El Alba · exportado el '+stamp.getDate()+' '+MESES[stamp.getMonth()]+' '+stamp.getFullYear()+' · reportes.fincaelalba.cr';c.appendChild(f)}})})
+    .then(function(cv){return new Promise(function(r){cv.toBlob(r,'image/jpeg',0.92)})})
+    .then(function(blob){
+      var file=typeof File==='function'?new File([blob],fn,{type:'image/jpeg'}):null;
+      if(file&&navigator.canShare&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:[file]}))
+        return navigator.share({files:[file],title:name}).catch(function(){});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)})
+    .catch(function(){alert('No se pudo exportar la imagen. Intente de nuevo.')})
+    .then(function(){btn.disabled=false;btn.textContent=label});
+  }
   function renderJobDetail(){
     var j=jobById(JSEL);var box=document.getElementById('jobDetail');box.textContent='';
     var multi=j.parts.length>1;
@@ -1144,7 +1165,11 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
     var sub=el('div','muted',R.label+(multi?' · incluye '+j.parts.slice(1).map(function(p){return 'la '+p.n.toLowerCase()}).join(' y '):''));sub.style.cssText='font-size:16px;margin-top:2px';hl.appendChild(sub);hd.appendChild(hl);
     var sel=el('select','sel');sel.setAttribute('aria-label','Periodo');
     [['ronda','Ronda actual'],['90','Últimos 3 meses'],['180','Últimos 6 meses'],['365','Últimos 12 meses'],['all','Todo el historial']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op)});
-    sel.value=JRANGE;sel.addEventListener('change',function(){JRANGE=sel.value;renderJobDetail()});hd.appendChild(sel);card.appendChild(hd);
+    sel.value=JRANGE;sel.addEventListener('change',function(){JRANGE=sel.value;renderJobDetail()});
+    var ctl=el('div');ctl.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';ctl.setAttribute('data-html2canvas-ignore','');
+    var xb=el('button','btn','Exportar imagen');xb.type='button';xb.title='Guarda esta tarjeta completa como imagen JPG para compartirla';
+    xb.addEventListener('click',function(){exportCard(card,j.n,xb)});
+    ctl.appendChild(sel);ctl.appendChild(xb);hd.appendChild(ctl);card.appendChild(hd);
     // kpis
     var K=el('div','kpis');
     function kpi(v,k,d){var c=el('div','kpi');c.appendChild(el('div','v',v));c.appendChild(el('div','k',k));c.appendChild(el('div','d',d||' '));K.appendChild(c)}
