@@ -964,6 +964,12 @@ function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs
         td.addEventListener('mousemove',function(e){showTip(e,'<b>'+esc(r)+' · '+esc(GROUPS[j].n)+'</b><div class="row"><span>Horas-persona</span><span>'+fmt(v)+'</span></div><div class="row"><span>≈ jornales</span><span>'+(v/8).toFixed(1)+'</span></div>')});
         td.addEventListener('mouseleave',hideTip);tr.appendChild(td)});
       var tt=el('td','r',fmt(tot));tt.style.fontWeight='600';tr.appendChild(tt);T.appendChild(tr)});
+    var CT=new Array(8).fill(0),GT=0;rows.forEach(function(r){M[r].forEach(function(v,j){CT[j]+=v;GT+=v})});
+    var fr=el('tr');var fl=el('td',null,'Total');fr.appendChild(fl);
+    CT.forEach(function(v,j){var td=el('td','r',v>=1?fmt(v):'');td.addEventListener('mousemove',function(e){showTip(e,'<b>Total · '+esc(GROUPS[j].n)+'</b><div class="row"><span>Horas-persona</span><span>'+fmt(v)+'</span></div><div class="row"><span>≈ jornales</span><span>'+(v/8).toFixed(1)+'</span></div><div class="row"><span>% del total</span><span>'+(GT?Math.round(v/GT*100):0)+' %</span></div>')});td.addEventListener('mouseleave',hideTip);fr.appendChild(td)});
+    fr.appendChild(el('td','r',fmt(GT)));
+    Array.prototype.forEach.call(fr.children,function(td){td.style.fontWeight='700';td.style.borderTop='2px solid var(--fg)';td.style.borderBottom='none';if(td!==fl&&td!==fr.lastChild)td.style.textAlign='center'});
+    T.appendChild(fr);
   }
   document.getElementById('hRange').addEventListener('change',renderHeat);
 
